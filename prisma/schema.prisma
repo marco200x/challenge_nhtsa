@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Make {
+  id           Int           @id @map("make_id")
+  name         String        @map("make_name")
+  vehicleTypes VehicleType[]
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt      @map("updated_at")
+
+  @@map("makes")
+}
+
+model VehicleType {
+  makeId Int    @map("make_id")
+  typeId Int    @map("type_id")
+  name   String @map("type_name")
+
+  make   Make   @relation(fields: [makeId], references: [id], onDelete: Cascade)
+
+  @@id([makeId, typeId])   // PK compuesta: (marca, tipo)
+  @@index([makeId])
+  @@map("vehicle_types")
+}
+
